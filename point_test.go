@@ -47,8 +47,8 @@ func TestLng(t *testing.T) {
 // Seems brittle :\
 func TestGreatCircleDistance(t *testing.T) {
 	// Test that SEA and SFO are ~ 1091km apart, accurate to 100 meters.
-	sea := &Point{lat: 47.44745785, lng: -122.308065668024}
-	sfo := &Point{lat: 37.6160933, lng: -122.3924223}
+	sea := &Point{Lat: 47.44745785, Lng: -122.308065668024}
+	sfo := &Point{Lat: 37.6160933, Lng: -122.3924223}
 	sfoToSea := 1090.7
 
 	dist := sea.GreatCircleDistance(sfo)
@@ -59,7 +59,7 @@ func TestGreatCircleDistance(t *testing.T) {
 }
 
 func TestPointAtDistanceAndBearing(t *testing.T) {
-	sea := &Point{lat: 47.44745785, lng: -122.308065668024}
+	sea := &Point{Lat: 47.44745785, Lng: -122.308065668024}
 	p := sea.PointAtDistanceAndBearing(1090.7, 180)
 
 	// Expected results of transposing point
@@ -67,9 +67,9 @@ func TestPointAtDistanceAndBearing(t *testing.T) {
 	resultLat := 37.616572
 	resultLng := -122.308066
 
-	withinLatBounds := p.lat < resultLat+0.001 && p.lat > resultLat-0.001
-	withinLngBounds := p.lng < resultLng+0.001 && p.lng > resultLng-0.001
+	withinLatBounds := p.Lat < resultLat+0.001 && p.Lat > resultLat-0.001
+	withinLngBounds := p.Lng < resultLng+0.001 && p.Lng > resultLng-0.001
 	if !(withinLatBounds && withinLngBounds) {
-		t.Error("Unnacceptable result.", fmt.Sprintf("[%f, %f]", p.lat, p.lng))
+		t.Error("Unnacceptable result.", fmt.Sprintf("[%f, %f]", p.Lat, p.Lng))
 	}
 }

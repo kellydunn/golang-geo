@@ -4,10 +4,10 @@ import (
 	"math"
 )
 
-// Represents a Physical Point in geographic notation [lat, lng].
+// Represents a Physical Point in geographic notation [Lat, Lng].
 type Point struct {
-	lat float64
-	lng float64
+	Lat float64
+	Lng float64
 }
 
 const (
@@ -37,8 +37,8 @@ func (p *Point) PointAtDistanceAndBearing(dist float64, bearing float64) *Point 
 
 	bearing = (bearing * (math.Pi / 180.0))
 
-	lat1 := (p.lat * (math.Pi / 180.0))
-	lng1 := (p.lng * (math.Pi / 180.0))
+	lat1 := (p.Lat * (math.Pi / 180.0))
+	lng1 := (p.Lng * (math.Pi / 180.0))
 
 	lat2_part1 := math.Sin(lat1) * math.Cos(dr)
 	lat2_part2 := math.Cos(lat1) * math.Sin(dr) * math.Cos(bearing)
@@ -54,18 +54,18 @@ func (p *Point) PointAtDistanceAndBearing(dist float64, bearing float64) *Point 
 	lat2 = lat2 * (180.0 / math.Pi)
 	lng2 = lng2 * (180.0 / math.Pi)
 
-	return &Point{lat: lat2, lng: lng2}
+	return &Point{Lat: lat2, Lng: lng2}
 }
 
 // Calculates the Haversine distance between two points.
 // Original Implementation from: http://www.movable-type.co.uk/scripts/latlong.html
 func (p *Point) GreatCircleDistance(p2 *Point) float64 {
 	//r := 6356.7523 // km
-	dLat := (p2.lat - p.lat) * (math.Pi / 180.0)
-	dLon := (p2.lng - p.lng) * (math.Pi / 180.0)
+	dLat := (p2.Lat - p.Lat) * (math.Pi / 180.0)
+	dLon := (p2.Lng - p.Lng) * (math.Pi / 180.0)
 
-	lat1 := p.lat * (math.Pi / 180.0)
-	lat2 := p2.lat * (math.Pi / 180.0)
+	lat1 := p.Lat * (math.Pi / 180.0)
+	lat2 := p2.Lat * (math.Pi / 180.0)
 
 	a1 := math.Sin(dLat/2) * math.Sin(dLat/2)
 	a2 := math.Sin(dLon/2) * math.Sin(dLon/2) * math.Cos(lat1) * math.Cos(lat2)
