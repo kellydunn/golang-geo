@@ -48,7 +48,7 @@ func (g *MapQuestGeocoder) Geocode(query string) (*Point, error) {
 	}
 
 	lat, lng := g.extractLatLngFromResponse(data)
-	p := &Point{lat: lat, lng: lng}
+	p := &Point{Lat: lat, Lng: lng}
 
 	return p, nil
 }
@@ -68,7 +68,7 @@ func (g *MapQuestGeocoder) extractLatLngFromResponse(data []byte) (float64, floa
 }
 
 func (g *MapQuestGeocoder) ReverseGeocode(p *Point) (string, error) {
-	data, err := g.Request(fmt.Sprintf("reverse.php?lat=%f&lon=%f&format=json", p.lat, p.lng))
+	data, err := g.Request(fmt.Sprintf("reverse.php?lat=%f&lon=%f&format=json", p.Lat, p.Lng))
 	if err != nil {
 		return "", err
 	}
