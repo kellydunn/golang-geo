@@ -224,7 +224,7 @@ func calculateSignature(queryString string) (signature string, err error) {
 	var pathAndQuery bytes.Buffer
 	pathAndQuery.WriteString(url.Path)
 	pathAndQuery.WriteString("?")
-	pathAndQuery.WriteString("sensor=false&") //is added in the Request method so we have to suply it in our hash data
+	pathAndQuery.WriteString("sensor=false&") //is added in the Request method, so we have to supply it in our string to hash
 	pathAndQuery.WriteString(queryString)
 
 	h := hmac.New(sha1.New, GooglePrivateKey)
