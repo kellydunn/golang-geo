@@ -2,6 +2,9 @@ package geo
 
 import (
 	"bytes"
+	"crypto/hmac"
+	"crypto/sha1"
+	"encoding/base64"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -44,6 +47,9 @@ var googleGeocodeURL = "https://maps.googleapis.com/maps/api/geocode/json"
 
 var GoogleAPIKey = ""
 
+var GoogleClientId = ""
+var GooglePrivateKey []byte
+
 // Note:  In the next major revision (1.0.0), it is planned
 //        That Geocoders should adhere to the `geo.Geocoder`
 //        interface and provide versioning of APIs accordingly.
@@ -54,6 +60,19 @@ func SetGoogleGeocodeURL(newGeocodeURL string) {
 
 func SetGoogleAPIKey(newAPIKey string) {
 	GoogleAPIKey = newAPIKey
+}
+
+func SetGoogleClientId(newClientId string) {
+	GoogleClientId = newClientId
+}
+
+func SetGooglePrivateKey(newBase64PrivateKey string) error {
+	privateKey, err := base64.URLEncoding.DecodeString(newBase64PrivateKey)
+	if err != nil {
+		return err
+	}
+	GooglePrivateKey = privateKey
+	return nil
 }
 
 // Issues a request to the google geocoding service and forwards the passed in params string
@@ -173,7 +192,34 @@ func googleReverseGeocodeQueryStr(p *Point) (string, error) {
 		if err != nil {
 			return "", err
 		}
+	} else if GoogleClientId != "" && len(GooglePrivateKey) != 0 {
+		queryStr.WriteString(fmt.Sprintf("&client=%s", GoogleClientId))
+
+		signature, signatureErr := calculateSignature(string(queryStr.Bytes()))
+		if signatureErr != nil {
+			return "", err
+		}
+
+		queryStr.WriteString(fmt.Sprintf("&signature=%s", signature))
 	}
 
 	return queryStr.String(), err
+}
+
+func calculateSignature(queryString string) (signature string, err error) {
+	url, parseErr := url.Parse(googleGeocodeURL)
+	if parseErr != nil {
+		return "", parseErr
+	}
+
+	var pathAndQuery bytes.Buffer
+	pathAndQuery.WriteString(url.Path)
+	pathAndQuery.WriteString("?")
+	pathAndQuery.WriteString("sensor=false&") //is added in the Request method so we have to suply it in our hash data
+	pathAndQuery.WriteString(queryString)
+
+	h := hmac.New(sha1.New, GooglePrivateKey)
+	h.Write(pathAndQuery.Bytes())
+
+	return base64.URLEncoding.EncodeToString(h.Sum(nil)), nil
 }
