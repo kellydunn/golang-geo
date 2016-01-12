@@ -149,6 +149,15 @@ func googleGeocodeQueryStr(address string) (string, error) {
 		if err != nil {
 			return "", err
 		}
+	} else if GoogleClientId != "" && len(GooglePrivateKey) != 0 {
+		queryStr.WriteString(fmt.Sprintf("&client=%s", GoogleClientId))
+
+		signature, signatureErr := calculateSignature(string(queryStr.Bytes()))
+		if signatureErr != nil {
+			return "", err
+		}
+
+		queryStr.WriteString(fmt.Sprintf("&signature=%s", signature))
 	}
 
 	return queryStr.String(), err
