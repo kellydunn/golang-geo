@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"math"
 	"testing"
 )
 
@@ -33,7 +34,7 @@ func TestLat(t *testing.T) {
 	lat := p.Lat()
 
 	if lat != 40.5 {
-		t.Error("Expected a call to GetLat() to return the same lat value as was set before, but got %f instead", lat)
+		t.Errorf("Expected a call to GetLat() to return the same lat value as was set before, but got %f instead", lat)
 	}
 }
 
@@ -44,7 +45,7 @@ func TestLng(t *testing.T) {
 	lng := p.Lng()
 
 	if lng != 120.5 {
-		t.Error("Expected a call to GetLng() to return the same lat value as was set before, but got %f instead", lng)
+		t.Errorf("Expected a call to GetLng() to return the same lat value as was set before, but got %f instead", lng)
 	}
 }
 
@@ -79,16 +80,33 @@ func TestPointAtDistanceAndBearing(t *testing.T) {
 }
 
 func TestBearingTo(t *testing.T) {
-	p1 := &Point{lat: 40.7486, lng: -73.9864}
-	p2 := &Point{lat: 0.0, lng: 0.0}
-	bearing := p1.BearingTo(p2)
+	for _, tt := range []struct {
+		name string
+		p1   *Point
+		p2   *Point
+		want float64
+	}{
+		{
+			name: "Basic",
+			p1:   &Point{lat: 40.7486, lng: -73.9864},
+			p2:   &Point{lat: 0.0, lng: 0.0},
+			want: 100.610833,
+		},
+		{
+			name: "NegativeArctan",
+			p1:   &Point{lat: 33.9271, lng: -118.2438},
+			p2:   &Point{lat: 33.9225, lng: -118.3434},
+			want: 266.842019,
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 
-	// Expected bearing 60 degrees
-	resultBearing := 100.610833
-
-	withinBearingBounds := bearing < resultBearing+0.001 && bearing > resultBearing-0.001
-	if !withinBearingBounds {
-		t.Error("Unnacceptable result.", fmt.Sprintf("%f", bearing))
+			got := tt.p1.BearingTo(tt.p2)
+			if diff := math.Abs(got - tt.want); diff > 0.001 {
+				t.Errorf("p1.BearingTo(p2) = %f want %f", got, tt.want)
+			}
+		})
 	}
 }
 
