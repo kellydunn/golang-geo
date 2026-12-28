@@ -37,10 +37,5 @@ func (s *SQLMapper) PointsWithinRadius(p *Point, radius float64) (*sql.Rows, err
 	where_str := fmt.Sprintf("WHERE acos(%s + %s) * %f <= %f", lat1, lng1, float64(EARTH_RADIUS), radius)
 	query := fmt.Sprintf("%s %s", select_str, where_str)
 
-	res, err := s.sqlConn.Query(query)
-	if err != nil {
-		panic(err)
-	}
-
-	return res, err
+	return s.sqlConn.Query(query)
 }
