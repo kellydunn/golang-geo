@@ -74,8 +74,6 @@ func GetSQLConfFromFile(filename string) (*SQLConf, error) {
 
 		return confFromYamlFile(config, goEnv)
 	}
-
-	return nil, err
 }
 
 // Creates a new SQLConf and returns a pointer to it.

@@ -43,3 +43,12 @@ func TestGetSQLConfFromFileNonExistent(t *testing.T) {
 		t.Error("Expected the SQL configuration to match the detault SQL configuration for the current environment.")
 	}
 }
+
+func TestGetSQLConfFromFileReadError(t *testing.T) {
+	// An existing directory is not a readable YAML file. Only a missing
+	// path should fall back to the default configuration.
+	conf, err := GetSQLConfFromFile(".")
+	if err == nil || conf != nil {
+		t.Fatalf("expected a read error and nil configuration, got %v, %v", conf, err)
+	}
+}
