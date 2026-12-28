@@ -40,3 +40,19 @@ func TestSqlDbConn(t *testing.T) {
 		t.Error("Expected db connections are mismatched.")
 	}
 }
+
+func TestPointsWithinRadiusQueryError(t *testing.T) {
+	db, err := sql.Open("testdb", DEFAULT_TEST_OPEN_STR)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	mapper := &SQLMapper{conf: &SQLConf{table: "points"}, sqlConn: db}
+	rows, err := mapper.PointsWithinRadius(&Point{}, 1)
+	if err == nil || rows != nil {
+		t.Fatalf("expected a query error and no rows, got rows %v, error %v", rows, err)
+	}
+}
